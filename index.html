@@ -103,7 +103,7 @@
   /* Order Summary Strip */
   .order-summary {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
     margin-bottom: 16px;
   }
@@ -121,7 +121,6 @@
   }
 
   .summary-card.gold { border-left-color: #d97706; }
-  .summary-card.navy { border-left-color: #1e293b; }
 
   .summary-label {
     font-size: 0.75rem;
@@ -136,12 +135,6 @@
     font-weight: 900;
     margin-top: 2px;
     color: var(--ink);
-  }
-
-  .summary-sub {
-    font-size: 0.78rem;
-    color: var(--muted);
-    margin-top: 2px;
   }
 
   /* Order Layout */
@@ -438,17 +431,10 @@
       <div class="summary-card">
         <div class="summary-label">Total Cards Ordered</div>
         <div class="summary-value" id="orderTotalCards">—</div>
-        <div class="summary-sub" id="orderSummaryNote">Syncing with Google Sheets...</div>
       </div>
       <div class="summary-card gold">
         <div class="summary-label">Total Orders</div>
         <div class="summary-value" id="orderTotalCount">—</div>
-        <div class="summary-sub">Submitted entries</div>
-      </div>
-      <div class="summary-card navy">
-        <div class="summary-label">Total Amount</div>
-        <div class="summary-value" id="orderTotalAmount">—</div>
-        <div class="summary-sub">@ ₱50.00 per card</div>
       </div>
     </div>
 
@@ -603,7 +589,7 @@
 
   let cachedOrders = [];
   let isUnlocked = false;
-  let summaryStats = { ordersCount: 0, totalCards: 0, totalAmount: 0, synced: false };
+  let summaryStats = { ordersCount: 0, totalCards: 0, synced: false };
 
   const tabOrder = document.getElementById('tabOrder');
   const tabCommittee = document.getElementById('tabCommittee');
@@ -619,8 +605,6 @@
 
   const orderTotalCards = document.getElementById('orderTotalCards');
   const orderTotalCount = document.getElementById('orderTotalCount');
-  const orderTotalAmount = document.getElementById('orderTotalAmount');
-  const orderSummaryNote = document.getElementById('orderSummaryNote');
 
   const posterImg = document.getElementById('posterImg');
   const posterFallback = document.getElementById('posterFallback');
@@ -655,14 +639,10 @@
     if (!summaryStats.synced && SCRIPT_URL.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
       orderTotalCards.textContent = '0';
       orderTotalCount.textContent = '0';
-      orderTotalAmount.textContent = '₱0.00';
-      orderSummaryNote.textContent = 'Connect SCRIPT_URL for live sync';
       return;
     }
     orderTotalCards.textContent = Number(summaryStats.totalCards).toLocaleString('en-PH');
     orderTotalCount.textContent = Number(summaryStats.ordersCount).toLocaleString('en-PH');
-    orderTotalAmount.textContent = formatPHP(summaryStats.totalAmount);
-    orderSummaryNote.textContent = summaryStats.synced ? 'Live from Google Sheets' : 'Syncing...';
   }
 
   function showMsg(el, text, isError = false) {
@@ -714,7 +694,6 @@
 
       summaryStats.ordersCount += 1;
       summaryStats.totalCards += quantity;
-      summaryStats.totalAmount += quantity * PRICE_PER_CARD;
       summaryStats.synced = true;
       renderOrderSummary();
 
@@ -750,22 +729,18 @@
       cachedOrders = data.orders || [];
 
       let totalCards = 0;
-      let totalAmt = 0;
       cachedOrders.forEach(o => {
         totalCards += Number(o.quantity) || 0;
-        totalAmt += Number(o.amount) || 0;
       });
       summaryStats = {
         ordersCount: cachedOrders.length,
         totalCards,
-        totalAmount: totalAmt,
         synced: true
       };
       renderOrderSummary();
 
       if (!summaryOnly) renderOrders();
     } catch (err) {
-      orderSummaryNote.textContent = 'Could not sync summary';
       if (!summaryOnly) {
         ordersBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#991b1b;">Error loading orders: ${err.message}</td></tr>`;
       }
