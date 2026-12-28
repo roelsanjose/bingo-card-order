@@ -20,30 +20,33 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
 
+  html { font-size: clamp(14px, 1.05vw, 17px); }
+
   body {
     background: var(--pastel-bg);
     color: var(--ink);
     min-height: 100dvh;
-    padding: clamp(14px, 2.5vw, 28px);
+    padding: clamp(10px, 2vw, 28px);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 18px;
+    gap: clamp(12px, 1.6vw, 20px);
+    overflow-x: hidden;
   }
 
   .app {
     width: 100%;
-    max-width: 980px;
+    max-width: min(1120px, 100%);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: clamp(12px, 1.5vw, 18px);
   }
 
   header {
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 16px 20px;
+    border-radius: clamp(12px, 1.5vw, 16px);
+    padding: clamp(12px, 1.8vw, 20px) clamp(14px, 2vw, 24px);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -53,13 +56,13 @@
   }
 
   .brand h1 {
-    font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+    font-size: clamp(1.2rem, 2.2vw, 1.75rem);
     font-weight: 900;
     letter-spacing: -0.3px;
   }
 
   .brand p {
-    font-size: 0.9rem;
+    font-size: clamp(0.8rem, 1vw, 0.95rem);
     color: var(--muted);
     margin-top: 2px;
   }
@@ -70,18 +73,20 @@
     padding: 4px;
     border-radius: 10px;
     gap: 4px;
+    width: fit-content;
   }
 
   .tab-btn {
     border: none;
     background: transparent;
     color: var(--muted);
-    padding: 8px 14px;
+    padding: clamp(7px, 0.9vw, 9px) clamp(12px, 1.4vw, 16px);
     border-radius: 8px;
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: clamp(0.82rem, 0.95vw, 0.92rem);
     cursor: pointer;
     transition: 0.15s ease;
+    white-space: nowrap;
   }
 
   .tab-btn.active {
@@ -93,8 +98,8 @@
   .panel {
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: clamp(18px, 2.5vw, 28px);
+    border-radius: clamp(12px, 1.5vw, 16px);
+    padding: clamp(14px, 2.4vw, 28px);
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
   }
 
@@ -103,13 +108,9 @@
   /* Order Summary Strip */
   .order-summary {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-
-  @media (max-width: 640px) {
-    .order-summary { grid-template-columns: 1fr; }
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: clamp(10px, 1.2vw, 14px);
+    margin-bottom: clamp(14px, 1.6vw, 18px);
   }
 
   .summary-card {
@@ -117,13 +118,13 @@
     border: 1px solid var(--line);
     border-left: 4px solid var(--primary);
     border-radius: 12px;
-    padding: 12px 14px;
+    padding: clamp(10px, 1.3vw, 14px) clamp(12px, 1.5vw, 16px);
   }
 
   .summary-card.gold { border-left-color: #d97706; }
 
   .summary-label {
-    font-size: 0.75rem;
+    font-size: clamp(0.7rem, 0.8vw, 0.78rem);
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.4px;
@@ -131,7 +132,7 @@
   }
 
   .summary-value {
-    font-size: 1.4rem;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
     font-weight: 900;
     margin-top: 2px;
     color: var(--ink);
@@ -140,8 +141,8 @@
   /* Order Layout */
   .order-layout {
     display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: 22px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr);
+    gap: clamp(16px, 2.2vw, 26px);
     align-items: start;
   }
 
@@ -151,24 +152,28 @@
 
   .order-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 1.5vw, 16px);
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 560px) {
     .order-grid { grid-template-columns: 1fr; }
+    header { flex-direction: column; align-items: stretch; }
+    .tabs { width: 100%; }
+    .tab-btn { flex: 1; text-align: center; }
   }
 
   .field {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-width: 0;
   }
 
   .field.full { grid-column: 1 / -1; }
 
   label {
-    font-size: 0.85rem;
+    font-size: clamp(0.78rem, 0.85vw, 0.85rem);
     font-weight: 700;
     color: #334155;
     text-transform: uppercase;
@@ -176,9 +181,10 @@
   }
 
   input {
+    width: 100%;
     border: 1.5px solid #cbd5e1;
     border-radius: 10px;
-    padding: 12px 14px;
+    padding: clamp(10px, 1.1vw, 13px) clamp(12px, 1.3vw, 14px);
     font-size: 1rem;
     outline: none;
     transition: border-color 0.15s ease;
@@ -191,7 +197,7 @@
     border-color: #86efac;
     color: #065f46;
     font-weight: 800;
-    font-size: 1.15rem;
+    font-size: clamp(1.05rem, 1.3vw, 1.2rem);
   }
 
   .note {
@@ -199,16 +205,16 @@
     border: 1px solid #fde68a;
     color: #92400e;
     border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 0.88rem;
-    margin-bottom: 16px;
+    padding: clamp(9px, 1vw, 12px) clamp(12px, 1.3vw, 14px);
+    font-size: clamp(0.82rem, 0.9vw, 0.9rem);
+    margin-bottom: clamp(12px, 1.5vw, 16px);
   }
 
   .btn {
     border: none;
     border-radius: 10px;
-    padding: 12px 18px;
-    font-size: 0.98rem;
+    padding: clamp(10px, 1.1vw, 13px) clamp(14px, 1.6vw, 18px);
+    font-size: clamp(0.9rem, 1vw, 1rem);
     font-weight: 700;
     cursor: pointer;
     transition: 0.15s ease;
@@ -228,7 +234,7 @@
     color: var(--ink);
     border: 1px solid #cbd5e1;
     padding: 8px 14px;
-    font-size: 0.88rem;
+    font-size: clamp(0.8rem, 0.9vw, 0.88rem);
   }
 
   .btn-secondary:hover { background: #e2e8f0; }
@@ -249,19 +255,21 @@
     background: #0f172a;
     border: 2px solid #d4af37;
     border-radius: 14px;
-    padding: 12px;
+    padding: clamp(10px, 1.2vw, 14px);
     display: flex;
     flex-direction: column;
     gap: 10px;
+    width: 100%;
   }
 
   .poster-top {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
     color: #fde68a;
-    font-size: 0.82rem;
+    font-size: clamp(0.76rem, 0.85vw, 0.84rem);
     font-weight: 700;
   }
 
@@ -271,6 +279,7 @@
     overflow: hidden;
     cursor: zoom-in;
     background: #0b132b;
+    width: 100%;
   }
 
   .poster-frame img,
@@ -288,13 +297,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: clamp(10px, 2vw, 24px);
     z-index: 999;
   }
 
   .lightbox-inner {
     position: relative;
-    max-width: 680px;
+    max-width: min(680px, 94vw);
     width: 100%;
     max-height: 92dvh;
     overflow: auto;
@@ -321,6 +330,7 @@
   /* Committee View */
   .pin-gate {
     max-width: 360px;
+    width: 100%;
     margin: 12px auto;
     text-align: center;
     display: flex;
@@ -330,8 +340,8 @@
 
   .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: clamp(10px, 1.2vw, 14px);
     margin-bottom: 18px;
   }
 
@@ -339,18 +349,18 @@
     background: #f8fafc;
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 14px;
+    padding: clamp(12px, 1.3vw, 16px);
   }
 
   .kpi-label {
-    font-size: 0.78rem;
+    font-size: clamp(0.7rem, 0.8vw, 0.78rem);
     text-transform: uppercase;
     color: var(--muted);
     font-weight: 700;
   }
 
   .kpi-val {
-    font-size: 1.35rem;
+    font-size: clamp(1.15rem, 1.6vw, 1.45rem);
     font-weight: 900;
     margin-top: 4px;
   }
@@ -364,16 +374,19 @@
     margin-bottom: 12px;
   }
 
-  .table-wrap { overflow-x: auto; }
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.93rem;
+    font-size: clamp(0.84rem, 0.92vw, 0.94rem);
   }
 
   th, td {
-    padding: 10px 12px;
+    padding: clamp(8px, 0.9vw, 11px) clamp(10px, 1.1vw, 13px);
     text-align: left;
     border-bottom: 1px solid var(--line);
     white-space: nowrap;
@@ -381,7 +394,7 @@
 
   th {
     background: #f8fafc;
-    font-size: 0.78rem;
+    font-size: clamp(0.7rem, 0.78vw, 0.78rem);
     text-transform: uppercase;
     letter-spacing: 0.4px;
     color: #475569;
@@ -469,7 +482,7 @@
 
       <aside class="poster-box" aria-label="Reunion 2027 Bingo Poster">
         <div class="poster-top">
-          <span>Official Poster</span>
+          <span>Official Poster (Pre-Pastel Edition)</span>
           <button type="button" class="action-btn" id="zoomPosterBtn">View Full</button>
         </div>
         <div class="poster-frame" id="posterFrame" title="Click to enlarge poster">
@@ -517,7 +530,7 @@
     <div id="pinGate" class="pin-gate">
       <h2>Committee Access</h2>
       <p style="font-size:0.9rem;color:#64748b;">Enter the organizer passcode to view and manage Bingo card orders.</p>
-      <input type="password" id="pinInput" placeholder="Enter passcode (default: 2027)">
+      <input type="password" id="pinInput" placeholder="Enter passcode">
       <button class="btn btn-primary" id="unlockBtn">Unlock Committee View</button>
       <div id="pinMsg" class="status-msg err hidden"></div>
     </div>
@@ -544,7 +557,7 @@
 
       <div class="committee-toolbar">
         <strong>Orders from Google Sheets</strong>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-secondary" id="refreshBtn">Refresh</button>
           <button class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
         </div>
