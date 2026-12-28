@@ -33,7 +33,7 @@
 
   .app {
     width: 100%;
-    max-width: 920px;
+    max-width: 980px;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -100,7 +100,62 @@
 
   .hidden { display: none !important; }
 
-  /* Order Form */
+  /* Order Summary Strip */
+  .order-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 640px) {
+    .order-summary { grid-template-columns: 1fr; }
+  }
+
+  .summary-card {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .summary-card.gold { border-left-color: #d97706; }
+  .summary-card.navy { border-left-color: #1e293b; }
+
+  .summary-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+  }
+
+  .summary-value {
+    font-size: 1.4rem;
+    font-weight: 900;
+    margin-top: 2px;
+    color: var(--ink);
+  }
+
+  .summary-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Order Layout */
+  .order-layout {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+  @media (max-width: 820px) {
+    .order-layout { grid-template-columns: 1fr; }
+  }
+
   .order-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -153,7 +208,7 @@
     border-radius: 10px;
     padding: 10px 14px;
     font-size: 0.88rem;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
 
   .btn {
@@ -195,6 +250,80 @@
 
   .status-msg.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
   .status-msg.err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+  /* Poster Card */
+  .poster-box {
+    background: #0f172a;
+    border: 2px solid #d4af37;
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .poster-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    color: #fde68a;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .poster-frame {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: zoom-in;
+    background: #0b132b;
+  }
+
+  .poster-frame img,
+  .poster-frame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.86);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 999;
+  }
+
+  .lightbox-inner {
+    position: relative;
+    max-width: 680px;
+    width: 100%;
+    max-height: 92dvh;
+    overflow: auto;
+    border-radius: 14px;
+    border: 2px solid #d4af37;
+    background: #0f172a;
+    padding: 12px;
+  }
+
+  .lightbox-close {
+    position: sticky;
+    top: 0;
+    float: right;
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 2;
+  }
 
   /* Committee View */
   .pin-gate {
@@ -305,31 +434,96 @@
 
   <!-- ORDER VIEW -->
   <section class="panel" id="orderView">
-    <div class="note">
-      Please enter your full name and how many Bingo cards you want to order. Total amount is automatically calculated at <strong>₱50.00 per card</strong>.
+    <div class="order-summary" aria-label="Order Summary">
+      <div class="summary-card">
+        <div class="summary-label">Total Cards Ordered</div>
+        <div class="summary-value" id="orderTotalCards">—</div>
+        <div class="summary-sub" id="orderSummaryNote">Syncing with Google Sheets...</div>
+      </div>
+      <div class="summary-card gold">
+        <div class="summary-label">Total Orders</div>
+        <div class="summary-value" id="orderTotalCount">—</div>
+        <div class="summary-sub">Submitted entries</div>
+      </div>
+      <div class="summary-card navy">
+        <div class="summary-label">Total Amount</div>
+        <div class="summary-value" id="orderTotalAmount">—</div>
+        <div class="summary-sub">@ ₱50.00 per card</div>
+      </div>
     </div>
 
-    <form id="orderForm">
-      <div class="order-grid">
-        <div class="field full">
-          <label for="buyerName">Name</label>
-          <input type="text" id="buyerName" placeholder="e.g., Mary Grace Piatos" required>
+    <div class="order-layout">
+      <div>
+        <div class="note">
+          Please enter your full name and how many Bingo cards you want to order. Total amount is automatically calculated at <strong>₱50.00 per card</strong>.
         </div>
-        <div class="field">
-          <label for="cardQty">Card Quantity</label>
-          <input type="number" id="cardQty" min="1" step="1" value="1" required>
-        </div>
-        <div class="field">
-          <label for="totalAmount">Amount (PHP)</label>
-          <input type="text" id="totalAmount" value="₱50.00" readonly>
-        </div>
-        <div class="field full">
-          <button type="submit" class="btn btn-primary" id="submitBtn">Submit Order</button>
-        </div>
-      </div>
-    </form>
 
-    <div id="orderMsg" class="status-msg hidden"></div>
+        <form id="orderForm">
+          <div class="order-grid">
+            <div class="field full">
+              <label for="buyerName">Name</label>
+              <input type="text" id="buyerName" placeholder="e.g., Maria Santos" required>
+            </div>
+            <div class="field">
+              <label for="cardQty">Card Quantity</label>
+              <input type="number" id="cardQty" min="1" step="1" value="1" required>
+            </div>
+            <div class="field">
+              <label for="totalAmount">Amount (PHP)</label>
+              <input type="text" id="totalAmount" value="₱50.00" readonly>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary" id="submitBtn">Submit Order</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="orderMsg" class="status-msg hidden"></div>
+      </div>
+
+      <aside class="poster-box" aria-label="Reunion 2027 Bingo Poster">
+        <div class="poster-top">
+          <span>Official Poster (Pre-Pastel Edition)</span>
+          <button type="button" class="action-btn" id="zoomPosterBtn">View Full</button>
+        </div>
+        <div class="poster-frame" id="posterFrame" title="Click to enlarge poster">
+          <img id="posterImg" alt="Reunion 2027 Bingo Poster">
+          <!-- Fallback SVG matching the pre-pastel Navy & Gold poster -->
+          <svg id="posterFallback" viewBox="0 0 600 840" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="navyBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="100%" stop-color="#1e293b"/>
+              </linearGradient>
+              <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="55%" stop-color="#eab308"/>
+                <stop offset="100%" stop-color="#a16207"/>
+              </linearGradient>
+            </defs>
+            <rect width="600" height="840" fill="url(#navyBg)"/>
+            <rect x="18" y="18" width="564" height="804" rx="18" fill="none" stroke="#eab308" stroke-width="5"/>
+            <text x="300" y="92" text-anchor="middle" fill="#fde68a" font-size="38" font-weight="900" letter-spacing="3">REUNION 2027</text>
+            <text x="300" y="182" text-anchor="middle" fill="url(#goldText)" font-size="96" font-weight="900" stroke="#451a03" stroke-width="3">BINGO</text>
+            <text x="300" y="226" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="700" letter-spacing="2">FUN • PRIZES • FAMILY • MEMORIES</text>
+            <!-- Cage / Emblem -->
+            <circle cx="300" cy="340" r="88" fill="#1e293b" stroke="#eab308" stroke-width="6"/>
+            <circle cx="300" cy="340" r="64" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="8 6"/>
+            <text x="300" y="354" text-anchor="middle" fill="#fde047" font-size="42" font-weight="900">2027</text>
+            <!-- Price Banner -->
+            <rect x="74" y="454" width="452" height="86" rx="12" fill="#eab308"/>
+            <text x="300" y="502" text-anchor="middle" fill="#0f172a" font-size="40" font-weight="900">₱50.00 PER CARD</text>
+            <text x="300" y="529" text-anchor="middle" fill="#1e293b" font-size="15" font-weight="700">Purchase directly from your Reunion Organizers only</text>
+            <!-- 5 Patterns -->
+            <text x="300" y="582" text-anchor="middle" fill="#fde68a" font-size="18" font-weight="800" letter-spacing="1.5">5 WAYS TO WIN • 5 EXCITING PATTERNS</text>
+            <g transform="translate(46, 602)" id="svgPatterns"></g>
+            <!-- Footer -->
+            <text x="300" y="766" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900">JOIN THE FUN • GRAB YOUR CARDS &amp; PLAY</text>
+            <text x="300" y="794" text-anchor="middle" fill="#cbd5e1" font-size="14">Main Game: BLACK OUT • Bring your lucky daubers!</text>
+          </svg>
+        </div>
+      </aside>
+    </div>
   </section>
 
   <!-- COMMITTEE VIEW -->
@@ -337,7 +531,7 @@
     <div id="pinGate" class="pin-gate">
       <h2>Committee Access</h2>
       <p style="font-size:0.9rem;color:#64748b;">Enter the organizer passcode to view and manage Bingo card orders.</p>
-      <input type="password" id="pinInput" placeholder="Enter passcode">
+      <input type="password" id="pinInput" placeholder="Enter passcode (default: 2027)">
       <button class="btn btn-primary" id="unlockBtn">Unlock Committee View</button>
       <div id="pinMsg" class="status-msg err hidden"></div>
     </div>
@@ -391,14 +585,25 @@
   </section>
 </div>
 
+<!-- Poster Lightbox -->
+<div class="lightbox hidden" id="posterLightbox" role="dialog" aria-modal="true" aria-label="Full Poster Preview">
+  <div class="lightbox-inner">
+    <button type="button" class="lightbox-close" id="closeLightboxBtn">Close ✕</button>
+    <div id="lightboxContent"></div>
+  </div>
+</div>
+
 <script>
   // Replace with your deployed Google Apps Script Web App URL
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyTCmi8WK3Hw6B6CNhJ0VJOSTti2MN5Bp7nmc_nsU6aSXEXIho4BbVXQuAyfKXGGF2h/exec';
+  const SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+  // Optional: set to a hosted URL of your pre-pastel poster image
+  const POSTER_IMAGE_URL = '';
   const PRICE_PER_CARD = 50.00;
   const COMMITTEE_PIN = '2027';
 
   let cachedOrders = [];
   let isUnlocked = false;
+  let summaryStats = { ordersCount: 0, totalCards: 0, totalAmount: 0, synced: false };
 
   const tabOrder = document.getElementById('tabOrder');
   const tabCommittee = document.getElementById('tabCommittee');
@@ -411,6 +616,19 @@
   const totalAmount = document.getElementById('totalAmount');
   const submitBtn = document.getElementById('submitBtn');
   const orderMsg = document.getElementById('orderMsg');
+
+  const orderTotalCards = document.getElementById('orderTotalCards');
+  const orderTotalCount = document.getElementById('orderTotalCount');
+  const orderTotalAmount = document.getElementById('orderTotalAmount');
+  const orderSummaryNote = document.getElementById('orderSummaryNote');
+
+  const posterImg = document.getElementById('posterImg');
+  const posterFallback = document.getElementById('posterFallback');
+  const posterFrame = document.getElementById('posterFrame');
+  const zoomPosterBtn = document.getElementById('zoomPosterBtn');
+  const posterLightbox = document.getElementById('posterLightbox');
+  const lightboxContent = document.getElementById('lightboxContent');
+  const closeLightboxBtn = document.getElementById('closeLightboxBtn');
 
   const pinGate = document.getElementById('pinGate');
   const pinInput = document.getElementById('pinInput');
@@ -433,6 +651,20 @@
     totalAmount.value = formatPHP(qty * PRICE_PER_CARD);
   }
 
+  function renderOrderSummary() {
+    if (!summaryStats.synced && SCRIPT_URL.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
+      orderTotalCards.textContent = '0';
+      orderTotalCount.textContent = '0';
+      orderTotalAmount.textContent = '₱0.00';
+      orderSummaryNote.textContent = 'Connect SCRIPT_URL for live sync';
+      return;
+    }
+    orderTotalCards.textContent = Number(summaryStats.totalCards).toLocaleString('en-PH');
+    orderTotalCount.textContent = Number(summaryStats.ordersCount).toLocaleString('en-PH');
+    orderTotalAmount.textContent = formatPHP(summaryStats.totalAmount);
+    orderSummaryNote.textContent = summaryStats.synced ? 'Live from Google Sheets' : 'Syncing...';
+  }
+
   function showMsg(el, text, isError = false) {
     el.textContent = text;
     el.className = `status-msg ${isError ? 'err' : 'ok'}`;
@@ -445,7 +677,11 @@
     tabCommittee.classList.toggle('active', !isOrder);
     orderView.classList.toggle('hidden', !isOrder);
     committeeView.classList.toggle('hidden', isOrder);
-    if (!isOrder && isUnlocked) loadOrders();
+    if (isOrder) {
+      loadOrders(true);
+    } else if (isUnlocked) {
+      loadOrders(false);
+    }
   }
 
   async function submitOrder(e) {
@@ -476,6 +712,12 @@
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'Could not save order.');
 
+      summaryStats.ordersCount += 1;
+      summaryStats.totalCards += quantity;
+      summaryStats.totalAmount += quantity * PRICE_PER_CARD;
+      summaryStats.synced = true;
+      renderOrderSummary();
+
       showMsg(orderMsg, `Order saved! ${name} ordered ${quantity} card(s) — Total: ${formatPHP(quantity * PRICE_PER_CARD)}.`);
       orderForm.reset();
       cardQty.value = 1;
@@ -488,21 +730,45 @@
     }
   }
 
-  async function loadOrders() {
+  async function loadOrders(summaryOnly = false) {
     if (SCRIPT_URL.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
-      ordersBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#991b1b;">Paste your Google Apps Script Web App URL into SCRIPT_URL first.</td></tr>';
+      renderOrderSummary();
+      if (!summaryOnly) {
+        ordersBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#991b1b;">Paste your Google Apps Script Web App URL into SCRIPT_URL first.</td></tr>';
+      }
       return;
     }
 
-    ordersBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;">Loading orders...</td></tr>';
+    if (!summaryOnly) {
+      ordersBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;">Loading orders...</td></tr>';
+    }
+
     try {
       const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
       const data = await res.json();
       if (!data.ok) throw new Error('Failed to load orders.');
       cachedOrders = data.orders || [];
-      renderOrders();
+
+      let totalCards = 0;
+      let totalAmt = 0;
+      cachedOrders.forEach(o => {
+        totalCards += Number(o.quantity) || 0;
+        totalAmt += Number(o.amount) || 0;
+      });
+      summaryStats = {
+        ordersCount: cachedOrders.length,
+        totalCards,
+        totalAmount: totalAmt,
+        synced: true
+      };
+      renderOrderSummary();
+
+      if (!summaryOnly) renderOrders();
     } catch (err) {
-      ordersBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#991b1b;">Error loading orders: ${err.message}</td></tr>`;
+      orderSummaryNote.textContent = 'Could not sync summary';
+      if (!summaryOnly) {
+        ordersBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#991b1b;">Error loading orders: ${err.message}</td></tr>`;
+      }
     }
   }
 
@@ -580,6 +846,67 @@
     a.click();
   }
 
+  function buildSvgPatterns() {
+    const group = document.getElementById('svgPatterns');
+    const patterns = [
+      { label: 'PLUS', cells: [2, 7, 10, 11, 12, 13, 14, 17, 22] },
+      { label: 'X', cells: [0, 4, 6, 8, 12, 16, 18, 20, 24] },
+      { label: 'T (TOP)', cells: [0, 1, 2, 3, 4, 7, 12, 17, 22] },
+      { label: 'FRAME', cells: [0, 1, 2, 3, 4, 5, 9, 10, 14, 15, 19, 20, 21, 22, 23, 24] },
+      { label: 'BLACK OUT', cells: Array.from({ length: 25 }, (_, i) => i) }
+    ];
+
+    patterns.forEach((p, idx) => {
+      const x0 = idx * 104;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${x0}, 0)`);
+      const activeSet = new Set(p.cells);
+
+      for (let i = 0; i < 25; i++) {
+        const r = Math.floor(i / 5);
+        const c = i % 5;
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', c * 17);
+        rect.setAttribute('y', r * 17);
+        rect.setAttribute('width', 15);
+        rect.setAttribute('height', 15);
+        rect.setAttribute('rx', 2);
+        rect.setAttribute('fill', activeSet.has(i) ? '#eab308' : '#334155');
+        g.appendChild(rect);
+      }
+
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', 44);
+      txt.setAttribute('y', 105);
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('fill', '#f8fafc');
+      txt.setAttribute('font-size', '11');
+      txt.setAttribute('font-weight', '800');
+      txt.textContent = p.label;
+      g.appendChild(txt);
+
+      group.appendChild(g);
+    });
+  }
+
+  function initPoster() {
+    if (POSTER_IMAGE_URL) {
+      posterImg.src = POSTER_IMAGE_URL;
+      posterImg.onload = () => posterFallback.classList.add('hidden');
+      posterImg.onerror = () => posterImg.classList.add('hidden');
+    } else {
+      posterImg.classList.add('hidden');
+    }
+    buildSvgPatterns();
+  }
+
+  function openLightbox() {
+    lightboxContent.innerHTML = POSTER_IMAGE_URL && !posterImg.classList.contains('hidden')
+      ? `<img src="${escapeHtml(POSTER_IMAGE_URL)}" alt="Reunion 2027 Bingo Poster" style="width:100%;height:auto;border-radius:8px;">`
+      : posterFallback.outerHTML;
+    posterLightbox.classList.remove('hidden');
+  }
+
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, ch => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -590,8 +917,15 @@
   tabCommittee.addEventListener('click', () => switchTab('committee'));
   cardQty.addEventListener('input', updateAmount);
   orderForm.addEventListener('submit', submitOrder);
-  refreshBtn.addEventListener('click', loadOrders);
+  refreshBtn.addEventListener('click', () => loadOrders(false));
   exportCsvBtn.addEventListener('click', exportCsv);
+
+  posterFrame.addEventListener('click', openLightbox);
+  zoomPosterBtn.addEventListener('click', openLightbox);
+  closeLightboxBtn.addEventListener('click', () => posterLightbox.classList.add('hidden'));
+  posterLightbox.addEventListener('click', (e) => {
+    if (e.target === posterLightbox) posterLightbox.classList.add('hidden');
+  });
 
   unlockBtn.addEventListener('click', () => {
     if (pinInput.value === COMMITTEE_PIN) {
@@ -599,7 +933,7 @@
       pinGate.classList.add('hidden');
       committeeDashboard.classList.remove('hidden');
       pinMsg.classList.add('hidden');
-      loadOrders();
+      loadOrders(false);
     } else {
       showMsg(pinMsg, 'Incorrect passcode.', true);
     }
@@ -610,6 +944,8 @@
   });
 
   updateAmount();
+  initPoster();
+  loadOrders(true);
 </script>
 </body>
 </html>
