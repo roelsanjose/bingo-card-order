@@ -295,6 +295,16 @@
     border-radius: 8px;
   }
 
+  .qr-fallback {
+    font-size: 0.82rem;
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px dashed #fca5a5;
+    border-radius: 8px;
+    padding: 14px 10px;
+    line-height: 1.4;
+  }
+
   .payment-meta {
     font-size: 0.85rem;
     color: #334155;
@@ -536,11 +546,14 @@
             <button type="button" class="action-btn" id="zoomQrBtn">Enlarge QR</button>
           </div>
           <div class="qr-frame" id="qrFrame" title="Click to enlarge QR code">
-            <img id="qrImg" src="GCash.jpeg" alt="InstaPay / GCash QR Code for Bingo Card Payment">
+            <img id="qrImg" alt="InstaPay / GCash QR Code for Bingo Card Payment">
+            <div class="qr-fallback hidden" id="qrFallback">
+              QR image could not be loaded from GitHub. Check that <strong>GCash.jpeg</strong> is public in the <code>main</code> branch.
+            </div>
           </div>
           <div class="payment-meta">
             <strong>RO*L S.</strong> · Mobile: 0923 501•••• · User ID: ••••••••••YKK256<br>
-            Transfer fees may apply. Please keep your receipt for organizer verification.
+            Transfer fees may apply. Please keep your receipt for organizer verification.[cite: 4]
           </div>
         </div>
       </div>
@@ -595,7 +608,7 @@
     <div id="pinGate" class="pin-gate">
       <h2>Committee Access</h2>
       <p style="font-size:0.9rem;color:#64748b;">Enter the organizer passcode to view and manage Bingo card orders.</p>
-      <input type="password" id="pinInput" placeholder="Enter passcode">
+      <input type="password" id="pinInput" placeholder="Enter passcode (default: 2027)">
       <button class="btn btn-primary" id="unlockBtn">Unlock Committee View</button>
       <div id="pinMsg" class="status-msg err hidden"></div>
     </div>
@@ -662,13 +675,14 @@
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyTCmi8WK3Hw6B6CNhJ0VJOSTti2MN5Bp7nmc_nsU6aSXEXIho4BbVXQuAyfKXGGF2h/exec';
   // Optional: set to a hosted URL of your pre-pastel poster image
   const POSTER_IMAGE_URL = '';
-  // Payment QR image path (same folder as HTML, or hosted URL / data URI)
-  const PAYMENT_QR_IMAGE_URL = 'GCash.jpeg';
+  // Direct raw GitHub image URL for GCash.jpeg
+  const PAYMENT_QR_IMAGE_URL = 'https://raw.githubusercontent.com/roelsanjose/bingo-card-order/main/GCash.jpeg';
   const PRICE_PER_CARD = 50.00;
   const COMMITTEE_PIN = '2027';
 
   let cachedOrders = [];
   let isUnlocked = false;
+  let qrLoaded = false;
   let summaryStats = { ordersCount: 0, totalCards: 0, synced: false };
 
   const tabOrder = document.getElementById('tabOrder');
@@ -687,6 +701,7 @@
   const orderTotalCount = document.getElementById('orderTotalCount');
 
   const qrImg = document.getElementById('qrImg');
+  const qrFallback = document.getElementById('qrFallback');
   const qrFrame = document.getElementById('qrFrame');
   const zoomQrBtn = document.getElementById('zoomQrBtn');
 
@@ -949,7 +964,23 @@
   }
 
   function initPoster() {
-    qrImg.src = PAYMENT_QR_IMAGE_URL;
+    if (PAYMENT_QR_IMAGE_URL) {
+      qrImg.onload = () => {
+        qrLoaded = true;
+        qrImg.classList.remove('hidden');
+        qrFallback.classList.add('hidden');
+      };
+      qrImg.onerror = () => {
+        qrLoaded = false;
+        qrImg.classList.add('hidden');
+        qrFallback.classList.remove('hidden');
+      };
+      qrImg.src = PAYMENT_QR_IMAGE_URL;
+    } else {
+      qrImg.classList.add('hidden');
+      qrFallback.classList.remove('hidden');
+    }
+
     if (POSTER_IMAGE_URL) {
       posterImg.src = POSTER_IMAGE_URL;
       posterImg.onload = () => posterFallback.classList.add('hidden');
@@ -968,7 +999,9 @@
   }
 
   function openQrLightbox() {
-    lightboxContent.innerHTML = `<img src="${escapeHtml(PAYMENT_QR_IMAGE_URL)}" alt="InstaPay / GCash QR Code" style="width:100%;max-width:480px;height:auto;display:block;margin:0 auto;border-radius:10px;background:#fff;padding:12px;">`;
+    lightboxContent.innerHTML = qrLoaded
+      ? `<img src="${escapeHtml(PAYMENT_QR_IMAGE_URL)}" alt="InstaPay / GCash QR Code" style="width:100%;max-width:480px;height:auto;display:block;margin:0 auto;border-radius:10px;background:#fff;padding:12px;">`
+      : `<div class="qr-fallback" style="margin:24px auto;max-width:420px;">${qrFallback.innerHTML}</div>`;
     posterLightbox.classList.remove('hidden');
   }
 
